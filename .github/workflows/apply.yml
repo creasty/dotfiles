@@ -32,7 +32,53 @@ jobs:
             echo
           done
 
+  check-nix-cache:
+    # A package the binary cache lacks for macOS builds on the Mac, which can run past its job's timeout.
+    # So this fails on the packages a switch would build with this flake.lock that it doesn't with master's.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # for master's commits
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Compare the builds with master's flake.lock
+        shell: bash # with pipefail, which the default shell lacks: a failure inside a pipe would pass
+        run: |
+          base=$(git merge-base HEAD origin/master)
+          git show "$base:flake.lock" > "$RUNNER_TEMP/base.lock"
+
+          # The names of the derivations a switch builds, those not in the binary cache
+          builds() {
+            if ! nix build --dry-run --no-write-lock-file ".#darwinConfigurations.$1.config.system.build.toplevel" "${@:2}" \
+              2> "$RUNNER_TEMP/nix.log"; then
+              cat "$RUNNER_TEMP/nix.log" >&2
+              return 1
+            fi
+            # Every switch builds the configuration's files: without the line, nix's wording changed
+            if ! grep -q 'will be built:$' "$RUNNER_TEMP/nix.log"; then
+              echo "::error::No derivations to build in nix's output:" >&2
+              cat "$RUNNER_TEMP/nix.log" >&2
+              return 1
+            fi
+            sed -n '/will be built:$/,/will be fetched/s|^ */nix/store/[0-9a-z]*-||p' "$RUNNER_TEMP/nix.log" | sort -u
+          }
+          for user in creasty runner; do
+            builds "$user" --reference-lock-file "$RUNNER_TEMP/base.lock" > "$RUNNER_TEMP/base.txt"
+            builds "$user" > "$RUNNER_TEMP/head.txt"
+            comm -13 "$RUNNER_TEMP/base.txt" "$RUNNER_TEMP/head.txt"
+          done | sort -u > "$RUNNER_TEMP/new.txt"
+
+          if [ -s "$RUNNER_TEMP/new.txt" ]; then
+            echo "::error::Not in the binary cache, unlike with master's flake.lock ($base):"
+            cat "$RUNNER_TEMP/new.txt"
+            exit 1
+          fi
+
   macos:
+    needs: check-nix-cache # not to spend its timeout on packages the cache lacks
     # cf. https://github.com/actions/runner-images/tree/main/images/macos
     runs-on: macos-26
     timeout-minutes: 90
@@ -59,7 +105,7 @@ jobs:
           sudo rm -rf '/Applications/Google Chrome.app'
 
       - name: Run
-        run: ./apply --show-trace
+        run: ./apply --show-trace --print-build-logs # a long build shows what it's doing
         env:
           DOTFILES_NOVERIFY: 1 # in the next step
 
