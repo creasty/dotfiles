@@ -2,7 +2,10 @@
 
 What the dotfiles don't carry over to a new Mac, after [its setup](./README.md#on-a-new-mac):
 
-- [ ] Sign in to apps and websites
+- [ ] Sign in to apps and websites, in this order:
+  1. [ ] 1Password
+  2. [ ] Google Drive
+  3. [ ] The others
 - [ ] Copy `~/.zsh_history` from the old Mac
 - [ ] Create the Spaces: the dotfiles only assign some apps to every Space
 - [ ] Set the wallpaper and the displays' resolutions
