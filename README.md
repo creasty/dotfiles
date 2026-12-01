@@ -30,6 +30,17 @@ It skips what's already installed, and pulls master first unless the checkout is
 Then it switches to the configuration and [verifies](#verification) the result.
 Flakes only see files tracked by git, so `git add` a new file first.
 
+### On a new Mac
+
+macOS leaves some of the setup to you:
+
+1. Before running the command above, give Terminal Full Disk Access (System Settings > Privacy & Security > Full Disk Access): without it, `./apply` stops partway.
+2. Once it's done, open each app it installed, and allow what it asks for: to open an app downloaded from the internet, and the permissions it needs in Privacy & Security, such as Full Disk Access and Accessibility.
+   Homebrew and mas leave some apps' setup to the apps themselves, and `./verify` fails on them until it's done.
+3. Restart macOS once: Google Japanese Input works only after a restart.
+
+Then go through [what the dotfiles don't carry over](./new-mac.md).
+
 ## Verification
 
 `./apply` ends by verifying its result with behavioral tests (`nix/tests/`): shells are started the way terminals start them, and have to find the right runtimes, configs and commands.

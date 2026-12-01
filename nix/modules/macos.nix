@@ -117,6 +117,8 @@ in
       "com.apple.AppleMultitouchTrackpad" = trackpad;
       "com.apple.driver.AppleBluetoothMultitouch.trackpad" = trackpad;
 
+      "com.apple.universalaccess".closeViewScrollWheelToggle = true; # Zoom: Control and scroll zoom the screen
+
       "com.apple.HIToolbox".AppleFnUsageType = 0; # the Fn (Globe) key does nothing on its own
       "com.apple.TextInputMenu".visible = true; # the input menu in the menu bar
 
@@ -147,6 +149,7 @@ in
         dashboard-in-overlay = true;
         mru-spaces = false; # don't rearrange Spaces by recent use
         autohide = true;
+        orientation = "left"; # out of the way: it goes unused, and at the bottom it got clicked by accident
         showhidden = true; # translucent icons of hidden apps
         # The trackpad's gestures (above): Mission Control's, but not Launchpad's or Show Desktop's
         showMissionControlGestureEnabled = true;
