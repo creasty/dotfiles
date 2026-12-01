@@ -39,12 +39,7 @@ macOS leaves some of the setup to you:
    Homebrew and mas leave some apps' setup to the apps themselves, and `./verify` fails on them until it's done.
 3. Restart macOS once: Google Japanese Input works only after a restart.
 
-What the dotfiles don't carry over:
-
-- Sign-ins to apps and websites
-- The shell's history: copy `~/.zsh_history` from the old Mac
-- Spaces: create them again; the dotfiles only assign some apps to every Space
-- The wallpaper and the displays' resolutions
+Then go through [what the dotfiles don't carry over](./new-mac.md).
 
 ## Verification
 
