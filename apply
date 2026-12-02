@@ -55,13 +55,6 @@ install_homebrew() {
   echo 'done'
 }
 
-accept_xcode_license() {
-  [[ "$(/usr/bin/xcrun clang 2>&1 || true)" =~ 'license' ]] || return 0
-  echo 'Agreeing to Xcode license...'
-  sudo xcodebuild -license accept
-  echo 'done'
-}
-
 install_nix() {
   [ -x "$NIX" ] && return
   echo 'Installing Nix...'
@@ -103,7 +96,6 @@ main() {
   print_header
   check_os
   install_homebrew
-  accept_xcode_license
   install_nix
 
   clone_or_update_repo
