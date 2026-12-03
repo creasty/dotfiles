@@ -23,8 +23,8 @@ let
     }
     {
       url = "https://github.com/coreyhaines31/marketingskills";
-      ref = "refs/tags/v2.14.29";
-      rev = "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64";
+      ref = "refs/tags/v2.14.30";
+      rev = "68882ca594fc09dccb6385118df4b06ded66a26e";
       skills.copy-editing = "skills/copy-editing";
     }
     {
