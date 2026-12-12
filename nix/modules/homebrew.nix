@@ -45,7 +45,7 @@ in
       "google-japanese-ime" # https://www.google.co.jp/ime/
       "imageoptim" # https://imageoptim.com/mac
       "insomnia" # https://insomnia.rest/
-      "intellij-idea-ce" # https://www.jetbrains.com/idea/
+      "intellij-idea" # https://www.jetbrains.com/idea/
       "istat-menus" # https://bjango.com/mac/istatmenus/
       "ngrok" # https://ngrok.com/
       "phocus" # https://www.hasselblad.com/phocus/
