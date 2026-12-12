@@ -77,8 +77,78 @@ jobs:
             exit 1
           fi
 
+  check-homebrew:
+    # brew bundle fails on a package Homebrew won't install or can't download, after the Mac's long Nix build.
+    # So this checks the configurations' formulae and casks from Linux, downloading them for the Mac.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+      HOMEBREW_SIMULATE_MACOS_ON_LINUX: 1 # loads the formulae with a URL only on macOS, as jetbrains/utils/kotlin-lsp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: List the taps, formulae and casks
+        shell: bash
+        run: |
+          for user in creasty runner; do
+            nix eval --json ".#darwinConfigurations.$user.config.homebrew" --apply \
+              'h: { taps = map (t: t.name) h.taps; brews = map (b: b.name) h.brews; casks = map (c: c.name) h.casks; }'
+          done |
+            jq -s '{ taps: map(.taps[]) | unique, brews: map(.brews[]) | unique, casks: map(.casks[]) | unique }' \
+              > "$RUNNER_TEMP/packages.json"
+          cat "$RUNNER_TEMP/packages.json"
+
+      - name: Set up Homebrew
+        shell: bash
+        run: |
+          # The runner's image has Homebrew, off PATH
+          brew=/home/linuxbrew/.linuxbrew/bin/brew
+          dirname "$brew" >> "$GITHUB_PATH"
+          "$brew" update
+
+          # The taps, and those of the packages named with theirs, trusted as on the Mac
+          jq -r '.taps[], (.brews[], .casks[] | select(contains("/")) | split("/")[:2] | join("/"))' \
+            "$RUNNER_TEMP/packages.json" | sort -u |
+            while read -r tap; do
+              "$brew" tap "$tap"
+              "$brew" trust "$tap"
+            done
+
+      - name: Check the formulae and casks
+        shell: bash
+        run: |
+          read -ra brews < <(jq -r '.brews | join(" ")' "$RUNNER_TEMP/packages.json")
+          read -ra casks < <(jq -r '.casks | join(" ")' "$RUNNER_TEMP/packages.json")
+          status=0
+
+          # A disabled package, which brew fetch still downloads, or a deprecated one, which Homebrew is to disable
+          deprecated=$(
+            { brew info --json=v2 --formula "${brews[@]}"; brew info --json=v2 --cask "${casks[@]}"; } | jq -rs '
+              map((.formulae[] | .name = .full_name), (.casks[] | .name = .full_token)) | .[]
+              | select(.disabled or .deprecated)
+              | "::error::\(.name) is " + if .disabled
+                then "disabled since \(.disable_date) (\(.disable_reason))"
+                else "deprecated since \(.deprecation_date) (\(.deprecation_reason))"
+                end
+            '
+          )
+          if [ -n "$deprecated" ]; then
+            echo "$deprecated"
+            status=1
+          fi
+
+          # Every download, for the macos job's runner: macOS 26 on Apple silicon
+          brew fetch --os=tahoe --arch=arm --formula "${brews[@]}" || status=1
+          brew fetch --os=tahoe --arch=arm --cask "${casks[@]}" || status=1
+          exit "$status"
+
   macos:
-    needs: check-nix-cache # not to spend its timeout on packages the cache lacks
+    # Not to spend its timeout on packages the cache lacks, or on a build brew bundle then fails
+    needs: [check-nix-cache, check-homebrew]
     # cf. https://github.com/actions/runner-images/tree/main/images/macos
     runs-on: macos-26
     timeout-minutes: 90
