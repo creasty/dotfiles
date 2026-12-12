@@ -31,8 +31,6 @@ in
     };
 
     # brew list --cask --full-name
-    # Phocus (https://www.hasselblad.com/phocus/) is left out while its cask points at 4.3, which Hasselblad withdrew:
-    # the download answers 403. Add it back once `brew fetch --cask phocus` succeeds.
     casks = [
       "adobe-creative-cloud" # https://creative.adobe.com/products/creative-cloud
       "anthropics/tap/ant" # https://github.com/anthropics/anthropic-cli
@@ -47,9 +45,10 @@ in
       "google-japanese-ime" # https://www.google.co.jp/ime/
       "imageoptim" # https://imageoptim.com/mac
       "insomnia" # https://insomnia.rest/
-      "intellij-idea" # https://www.jetbrains.com/idea/
+      "intellij-idea-ce" # https://www.jetbrains.com/idea/
       "istat-menus" # https://bjango.com/mac/istatmenus/
       "ngrok" # https://ngrok.com/
+      "phocus" # https://www.hasselblad.com/phocus/
       "proxyman" # https://proxyman.io/
       "qlmarkdown" # https://github.com/sbarex/QLMarkdown
       "raycast" # https://raycast.app/
