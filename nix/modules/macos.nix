@@ -117,7 +117,10 @@ in
       "com.apple.AppleMultitouchTrackpad" = trackpad;
       "com.apple.driver.AppleBluetoothMultitouch.trackpad" = trackpad;
 
-      "com.apple.universalaccess".closeViewScrollWheelToggle = true; # Zoom: Control and scroll zoom the screen
+      "com.apple.universalaccess" = {
+        closeViewScrollWheelToggle = true; # Zoom: Control and scroll zoom the screen
+        closeViewSmoothImages = false; # Zoom: the zoomed image shows sharp pixels
+      };
 
       "com.apple.HIToolbox".AppleFnUsageType = 0; # the Fn (Globe) key does nothing on its own
       "com.apple.TextInputMenu".visible = true; # the input menu in the menu bar
