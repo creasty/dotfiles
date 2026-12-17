@@ -98,7 +98,7 @@ Files are linked into the home directory by where they are in the repository, wi
 
 | Repository | Home directory |
 |---|---|
-| `home/<path>` | `~/.<path>` (`home/aws/config` → `~/.aws/config`) |
+| `home/<path>` | `~/.<path>` (`home/curlrc` → `~/.curlrc`) |
 | `config/<path>` | `~/.config/<path>` (`config/git/config` → `~/.config/git/config`) |
 
 The modules link the rest: `nvim/`, `hammerspoon/` and the shell files.

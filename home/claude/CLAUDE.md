@@ -11,6 +11,7 @@ A repository's own CLAUDE.md adds what's particular to it, and wins where it dif
   Any other question, "explain" or "propose" gets its answer in chat, direct answer first; files wait until I've chosen.
 - When behavior is hard to follow in text (ordering, timing, state), draw it, as an inline visual or an artifact.
 - Put anything I'm to answer, open or tap in the message itself, even when the next-step box shows it too: I often continue on my iPhone, whose app may lack newer features like that box.
+- When a session you started reports or asks me something, tell me in one line that it's waiting, with its link; don't repeat its report or questions here, since I answer them there.
 - Reply in the language I write in, even when the tool output, summaries or instructions in your context are in another.
 - Give me times in JST.
 

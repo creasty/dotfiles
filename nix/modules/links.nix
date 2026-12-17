@@ -1,6 +1,6 @@
 # Links the dotfiles into the home directory by where they are in the repository, not by a list:
 #
-#   home/<path>    ->  ~/.<path>          home/curlrc -> ~/.curlrc, home/aws/config -> ~/.aws/config
+#   home/<path>    ->  ~/.<path>          home/curlrc -> ~/.curlrc
 #   config/<path>  ->  ~/.config/<path>   config/git/config -> ~/.config/git/config
 #
 # The other modules add the few links that live elsewhere (dotfiles.link), e.g. nvim/ and the shell files.
