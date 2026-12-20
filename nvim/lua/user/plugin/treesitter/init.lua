@@ -48,7 +48,7 @@ vim.api.nvim_create_autocmd('FileType', {
       if vim.b[ev.buf].user_treesitter then
         vim.b[ev.buf].user_treesitter = nil
         vim.treesitter.stop(ev.buf)
-        vim.keymap.del({ 'n', 'x' }, 'gs', { buffer = ev.buf })
+        vim.keymap.del({ 'n', 'x' }, 'gs', { buf = ev.buf })
       end
       return
     end
@@ -65,8 +65,8 @@ vim.api.nvim_create_autocmd('FileType', {
       vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
     -- gs selects the node under the cursor, then the one around the selection
-    vim.keymap.set('n', 'gs', select_node, { buffer = ev.buf })
-    vim.keymap.set('x', 'gs', 'an', { buffer = ev.buf, remap = true })
+    vim.keymap.set('n', 'gs', select_node, { buf = ev.buf })
+    vim.keymap.set('x', 'gs', 'an', { buf = ev.buf, remap = true })
   end,
 })
 
