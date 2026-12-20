@@ -33,8 +33,9 @@ chmod +x ~/.claude/skills/gcloud-login/scripts/gcloud-login.py
 # fonts directory, under XDG_DATA_HOME. -g keeps curl from reading [wght] as a range
 curl -fsSLg --create-dirs 'https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP[wght].ttf' \
   -o "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/NotoSansJP.ttf"
-# Installed, it still comes after the VM's IPA Gothic, which has no bold; preferred for the generic families, it renders
-# Chrome's Japanese text whatever other fonts the VM has, and Latin text that no Latin font is named for
+# Installed, it still comes after the VM's WenQuanYi Zen Hei and IPA Gothic, which have no bold. Preferred for the
+# generic families right after the VM's Latin fonts, which have no Japanese, it renders Japanese text whatever other
+# fonts the VM has, and Latin text stays in those
 fontconfig="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig"
 mkdir -p "$fontconfig"
 cat > "$fontconfig/fonts.conf" <<'EOF'
@@ -43,11 +44,11 @@ cat > "$fontconfig/fonts.conf" <<'EOF'
 <fontconfig>
   <alias>
     <family>sans-serif</family>
-    <prefer><family>Noto Sans JP</family></prefer>
+    <prefer><family>Inter</family><family>Noto Sans JP</family></prefer>
   </alias>
   <alias>
     <family>serif</family>
-    <prefer><family>Noto Sans JP</family></prefer>
+    <prefer><family>DejaVu Serif</family><family>Noto Sans JP</family></prefer>
   </alias>
 </fontconfig>
 EOF
