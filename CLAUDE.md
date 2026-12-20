@@ -28,13 +28,6 @@ After installing missing plugins on a start, lazy.nvim rewrites `nvim/lazy-lock.
 So `keep_pins` in `nvim/lua/user/plugins.lua` puts them back.
 Remove it once lazy.nvim keeps the lockfile when it installs from it ([lazy.nvim#2127](https://github.com/folke/lazy.nvim/pull/2127) would): a start that installs a missing plugin while another is behind its pin tells.
 
-## Neovim's exit without a UI
-
-An error on exit has Neovim wait for Enter (`getout()` calls `wait_return()`), which a server whose UI is gone never gets: it keeps running, with its terminals ([neovim#42096](https://github.com/neovim/neovim/issues/42096), seen with 0.12.4).
-Writing the ShaDa file is such an error when several Neovims exit at once, as kitty or Ghostty quitting with several windows has them: `vim_rename()` deletes `main.shada` before renaming its temporary file onto it, and one that checks for it in between fails with E137 and keeps its `main.shada.tmp.X` ([neovim#41940](https://github.com/neovim/neovim/issues/41940)).
-So `_exit_without_ui` in `nvim/init.vim` writes the ShaDa file as the last UI leaves, with errors silenced, and empties `'shada'` so the exit doesn't write it again.
-Remove it once neovim#42096 is fixed: the read-only case in `nvim/tests/spec/exit_spec.lua` passes without it.
-
 ## /nix after login
 
 FileVault keeps the /nix volume locked until `determinate-nixd init` unlocks it, and macOS starts that daemon only once loginwindow is up, holding third-party daemons until then: on 26.6.2, /nix was mounted 9 s after login, 4 s after macOS had reopened the last session's apps ([nix-installer#689](https://github.com/DeterminateSystems/nix-installer/issues/689) has the same on 26.2).
@@ -67,7 +60,7 @@ Remove it once Neovim gives such a buffer a URI the servers resolve: without it,
 Neovim's filler lines count buffer lines, not the rows those lines wrap to, so the sides of a diff part past a line that takes more rows on one side (`:help view-diffs`, seen with 0.12.4).
 `nvim -d` and `:diffthis` turn `'wrap'` off for that, which hides the end of a long line; Diffview sets `'diff'` itself and leaves `'wrap'` on.
 So `nvim/lua/user/plugin/diff_wrap.lua` fills, under a line, the rows its counterpart takes more, with virtual lines that look like filler lines, and `nvim/tests/spec/navigation_spec.lua` checks them.
-Each window's rows are in a namespace of its own, which `nvim__ns_set` (experimental; 0.12.4 has no `nvim_win_add_ns`) scopes to it: one of the sides is the file itself, perhaps open in another tab.
+Each window's rows are in a namespace of its own, which `nvim__ns_set` (experimental; 0.13.0 has no `nvim_win_add_ns`) scopes to it: one of the sides is the file itself, perhaps open in another tab.
 
 What's left apart:
 

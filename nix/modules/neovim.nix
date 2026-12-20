@@ -3,11 +3,16 @@
 # config/mise/config.toml (GitHub's copilot-language-server, unfree in nixpkgs, among them).
 # lazy.nvim installs the plugins at the commits nvim/lazy-lock.json pins, and itself on the first start
 # (nvim/lua/user/plugins.lua).
-{ pkgs, username, ... }:
+{
+  pkgs,
+  unstable,
+  username,
+  ...
+}:
 {
   home-manager.users.${username} = {
     home.packages = with pkgs; [
-      neovim
+      unstable.neovim # a release branch takes no new releases of Neovim
       ansible-lint
       clang-tools # clangd, clang-format
       codebook # spell checking (codebook-lsp)

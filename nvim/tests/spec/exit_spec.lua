@@ -12,10 +12,16 @@ describe('Exit', function()
   end, { timeout = 30000 })
 
   it('closing the window quits even when the history cannot be saved', function()
-    -- (read-only: writing it fails, as it does while another Neovim replaces it)
-    local shada = env.sandbox(env.load(), 'shada') .. '/main.shada'
-    env.write_file(shada, '', tonumber('400', 8))
+    -- (in a directory it can't write to: writing it fails, as it does while
+    -- another Neovim replaces it)
+    local dir = env.sandbox(env.load(), 'shada')
+    local shada = dir .. '/main.shada'
+    env.write_file(shada, '')
+    vim.uv.fs_chmod(dir, tonumber('500', 8))
     local nvim = t.nvim({ tui = true, shada = shada })
-    t.ok(nvim:close_terminal(), 'Neovim still runs, waiting for Enter on an error no one sees')
+    nvim:call('histadd', ':', 'echo "e2e"')
+    local quit = nvim:close_terminal()
+    vim.uv.fs_chmod(dir, tonumber('700', 8))
+    t.ok(quit, 'Neovim still runs, waiting for Enter on an error no one sees')
   end, { timeout = 30000 })
 end)

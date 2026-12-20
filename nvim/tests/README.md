@@ -28,13 +28,13 @@ screen and its `:messages`.
 Benchmarks, the tests tagged `bench`, check a time budget, which the children
 of other spec files running in parallel would eat into: other runs skip them.
 
-Needs what the config itself needs: Neovim 0.12 or later, the installed plugins
+Needs what the config itself needs: Neovim 0.13 or later, the installed plugins
 (found where lazy.nvim installs them, `~/.local/share/nvim/lazy`, or set
 `E2E_PLUGINS`), git, fd, rg and ghq. No language server, formatter or linter
 is needed: the fakes stand in for them. Temporary files go
 to `$E2E_TMPDIR` (default `$TMPDIR`), which must not be inside a project such
 as a git repository: the config finds project roots by walking up from a file.
-Nor under `/tmp` or `/private`, where Neovim 0.12 keeps no cursor positions
+Nor under `/tmp` or `/private`, where Neovim keeps no cursor positions
 (`'shada'`): on macOS, whose `$TMPDIR` resolves to `/private/var/folders/…`,
 set `E2E_TMPDIR`, or the test that reopens a file fails.
 
@@ -70,7 +70,7 @@ cached plugins: point its spec at a fork or mirror that has the commit, and
 
 The `nvim-e2e` job of `.github/workflows/tests.yml` runs the suite on macOS for
 pull requests, pushes to master and every Monday, with the versions this setup
-was pinned on (Neovim 0.12.4, and tree-sitter CLI 0.26.8 to build parsers:
+was pinned on (Neovim 0.13.0, and tree-sitter CLI 0.26.8 to build parsers:
 those nixpkgs installs) and the plugins `nvim/lazy-lock.json` pins. The job
 summary lists every workflow that changed: the assertion, the child's screen,
 and whether the test was a pinned quirk (`run --summary FILE` writes it). The

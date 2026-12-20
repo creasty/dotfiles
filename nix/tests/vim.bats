@@ -4,8 +4,10 @@
 
 load helper
 
-@test "Neovim runs" {
-  run -0 login_zsh "nvim --headless -u NONE -i NONE -c 'if has(\"nvim-0.12\") | qall | else | cquit | endif'"
+# The version Neovim's workflow tests run on CI, so that flake.lock's refresh fails until they run on a new one
+@test "Neovim runs, at the version of Neovim's workflow tests" {
+  run -0 login_zsh "nvim --headless -u NONE -i NONE -c 'lua io.stdout:write(\"v\" .. tostring(vim.version()))' -c qall"
+  assert_output "$(yq '.jobs.nvim-e2e.env.NVIM_VERSION' "$DOTFILES_PATH/.github/workflows/tests.yml")"
 }
 
 @test "clangd runs" {
