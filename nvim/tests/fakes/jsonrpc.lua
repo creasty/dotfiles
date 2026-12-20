@@ -94,7 +94,7 @@ function M.documents(state_env)
     end
     local open = {}
     for uri in pairs(docs) do
-      open[#open + 1] = vim.uri_to_fname(uri)
+      open[#open + 1] = vim.uri.to_fname(uri)
     end
     table.sort(open)
     local tmp = state_path .. '.tmp'

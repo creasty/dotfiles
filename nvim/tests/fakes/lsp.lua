@@ -36,11 +36,11 @@ local root
 local IDENT = '[%w_]'
 
 local function uri_to_path(uri)
-  return vim.uri_to_fname(uri)
+  return vim.uri.to_fname(uri)
 end
 
 local function path_to_uri(path)
-  return vim.uri_from_fname(path)
+  return vim.uri.from_fname(path)
 end
 
 -- All known documents: open buffers win over files on disk.

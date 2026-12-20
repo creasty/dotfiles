@@ -16,7 +16,7 @@ local function captures_at(nvim, row, col)
     local row, col = ...
     vim.treesitter.get_parser(0):parse(true)
     local names = {}
-    for _, c in ipairs(vim.treesitter.get_captures_at_pos(0, row - 1, col)) do
+    for _, c in ipairs(vim.treesitter.get_captures(0, { row - 1, col })) do
       names[#names + 1] = c.capture .. '@' .. c.lang
     end
     return names

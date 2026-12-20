@@ -448,7 +448,7 @@ describe('Navigation', function()
         nvim:cmd('wincmd l')
         -- (just the number and sign columns' width)
         nvim:lua([[
-          vim.api.nvim_win_set_width(0, vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].textoff)
+          vim.api.nvim_win_resize(0, vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].textoff, -1)
         ]])
         vim.uv.sleep(100)
         t.eq(0, nvim:lua('return vim.api.nvim_win_get_width(0) - vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].textoff'))

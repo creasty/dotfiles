@@ -3,7 +3,7 @@ language C.UTF-8
 " disable builtin plugins
 let g:loaded_netrwPlugin = 1
 let g:loaded_tarPlugin = 1
-let g:loaded_zipPlugin = 1
+let g:loaded_nvim_zip_plugin = 1
 
 " configure runtime features
 let g:omni_sql_no_default_maps = 1

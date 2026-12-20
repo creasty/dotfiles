@@ -328,7 +328,7 @@ function M.setup()
     callback = function(args)
       if vim.b[args.buf].user_lsp_unnamed and vim.api.nvim_buf_get_name(args.buf) ~= '' then
         vim.b[args.buf].user_lsp_unnamed = nil
-        vim.api.nvim_exec_autocmds('FileType', { group = 'nvim.lsp.enable', buffer = args.buf })
+        vim.api.nvim_exec_autocmds('FileType', { group = 'nvim.lsp.enable', buf = args.buf })
       end
     end,
   })

@@ -114,10 +114,9 @@ describe('Startup', function()
 
   it('disables the unused built-in plugins (netrw, zip, tar)', function()
     local nvim = t.nvim()
-    for _, name in ipairs({ 'netrwPlugin', 'zipPlugin', 'tarPlugin' }) do
-      t.eq(1, nvim:eval('get(g:, "loaded_' .. name .. '", 0)'), name)
-    end
     t.eq(0, nvim:eval('exists(":Explore")'), ':Explore (netrw) should not exist')
+    t.eq(0, nvim:eval('exists("#nvim.zip")'), 'the zip plugin\'s autocommands should not exist')
+    t.eq(0, nvim:eval('exists("#tar")'), 'the tar plugin\'s autocommands should not exist')
   end)
 
   it('provides the user commands', function()

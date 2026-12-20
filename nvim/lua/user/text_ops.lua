@@ -17,19 +17,11 @@ local M = {}
 -- Operators
 ---------------------------------------------------------------------------
 
-local operate -- the function of the last operator, which . repeats
-
---- (the 'operatorfunc')
-function M.operatorfunc(type)
-  operate(type)
-end
-
 --- Keys starting an operator (g@) that calls `fn(type)` for the text it
 --- covers, from the '[ mark to the '] mark; `motion` follows them.
 local function operator(fn, motion)
   return function()
-    operate = fn
-    vim.o.operatorfunc = "v:lua.require'user.text_ops'.operatorfunc"
+    vim.o.operatorfunc = fn
     return 'g@' .. (motion or '')
   end
 end
