@@ -72,7 +72,7 @@ jobs:
       # Toolchain versions the plugins were pinned with: those nixpkgs
       # installs. (nvim-treesitter's main branch needs Neovim 0.12 and the
       # tree-sitter CLI 0.26.1+.)
-      NVIM_VERSION: v0.12.4
+      NVIM_VERSION: v0.13.0
       TREE_SITTER_CLI_VERSION: 0.26.8
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_INSTALL_CLEANUP: 1

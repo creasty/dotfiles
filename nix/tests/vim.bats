@@ -5,7 +5,7 @@
 load helper
 
 @test "Neovim runs" {
-  run -0 login_zsh "nvim --headless -u NONE -i NONE -c 'if has(\"nvim-0.12\") | qall | else | cquit | endif'"
+  run -0 login_zsh "nvim --headless -u NONE -i NONE -c 'if has(\"nvim-0.13\") | qall | else | cquit | endif'"
 }
 
 @test "clangd runs" {

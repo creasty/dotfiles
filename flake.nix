@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    # Neovim's (nix/modules/neovim.nix)
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
@@ -18,6 +20,7 @@
   outputs =
     {
       nixpkgs,
+      nixpkgs-unstable,
       nix-darwin,
       home-manager,
       ...
@@ -30,6 +33,7 @@
         nix-darwin.lib.darwinSystem {
           specialArgs = {
             inherit username;
+            unstable = nixpkgs-unstable.legacyPackages.${system};
             # The checkout the home directory links into, so that edits apply without a rebuild
             dotfiles = "/Users/${username}/dotfiles";
           };

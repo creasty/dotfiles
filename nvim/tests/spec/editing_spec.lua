@@ -1,4 +1,5 @@
 local t = require('t')
+local probe = require('probe')
 local describe, it = t.describe, t.it
 
 describe('Editing keys', function()
@@ -292,14 +293,24 @@ describe('Editing keys', function()
       })
     end
 
-    -- (in Neovim's order, :help tag-priority: the static tag of the current
-    -- file before the global one of another)
-    it('<C-]> lists all matches, the current file\'s first', function()
+    local function pick_first_tag(nvim)
+      nvim:type('<C-]>')
+      probe.wait_picker(nvim, function(p)
+        return #p.items == 2
+      end)
+      nvim:type('<CR>')
+      probe.wait_picker_closed(nvim)
+    end
+
+    -- (in the picker, through vim.ui.select, in Neovim's order, :help
+    -- tag-priority: the static tag of the current file before the global one
+    -- of another)
+    it('<C-]> lists all matches in the picker, the current file\'s first', function()
       local nvim = t.nvim()
       tags_project(nvim)
       nvim:edit('b.c')
       nvim:set_cursor(2, 13)
-      nvim:type('<C-]>1<CR>')
+      pick_first_tag(nvim)
       t.eq('b.c', nvim:call('expand', '%:t'))
       t.eq({ 1, 0 }, nvim:cursor())
     end)
@@ -309,7 +320,7 @@ describe('Editing keys', function()
       tags_project(nvim)
       nvim:edit('b.c')
       nvim:set_cursor(2, 13)
-      nvim:type('<C-]>1<CR>')
+      pick_first_tag(nvim)
       nvim:type(']t')
       t.eq('a.c', nvim:call('expand', '%:t'))
       nvim:type('[t')
