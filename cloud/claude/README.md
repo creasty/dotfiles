@@ -3,6 +3,8 @@
 [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web) run on a VM without this Mac's `~/.claude`.
 A [cloud environment](https://code.claude.com/docs/en/cloud-environments) set up as follows gives them the same `CLAUDE.md` and `settings.json` (`home/claude/`), and leaves out `rules/`, which holds what's true only on this Mac.
 It also gives them the skills in [`skills/`](skills/) here, which only they need; `setup` fetches them a file at a time, so it lists each file.
+It installs Noto Sans JP, from [Google Fonts' repository](https://github.com/google/fonts/tree/main/ofl/notosansjp), and has fontconfig prefer it for sans-serif and serif text right after the VM's Latin fonts, Inter and DejaVu Serif, so that screenshots render Japanese in it rather than in the VM's WenQuanYi Zen Hei, which has no bold (seen 2026-12-20).
+Bold Japanese text stays Chrome's thickened Regular wherever Chrome falls back to Noto Sans JP, as on a page that names a Latin font first or none; a page that names Noto Sans JP gets its Bold (seen 2026-12-20).
 
 Its setup script runs `setup` from the branch `DOTFILES_URL` points at, which downloads the rest from there too, writes them into the VM's `~/.claude`, and has gcloud use the account you log in with:
 
@@ -32,7 +34,7 @@ claude.ai's personal preferences repeat `CLAUDE.md`'s rules on language for its 
 
 ## Tests
 
-The `claude-cloud` job of the tests workflow runs [`tests/`](tests/) on Ubuntu 24.04, the OS of a cloud session's VM: `bats cloud/claude/tests`, on Linux with bats-support and bats-assert, curl, jq, Python and the Google Cloud CLI.
+The `claude-cloud` job of the tests workflow runs [`tests/`](tests/) on Ubuntu 24.04, the OS of a cloud session's VM: `bats cloud/claude/tests`, on Linux with bats-support and bats-assert, curl, jq, Python, fontconfig with the VM's fonts and the Google Cloud CLI.
 They run `setup` on the checkout's files, served over HTTP (`DOTFILES_URL`), and `gcloud-login.py` with the Google Cloud CLI and Google up to a login, which needs a person at Google's page, and with fakes of them ([`tests/fakes/`](tests/fakes/)) for a login and what follows one.
 Since `gcloud-login.py` logs in the way gcloud's own login does, one test has both log in against the fake Google, and fails on any difference in what they ask Google or leave in gcloud's configuration directory, but for one it explains.
 

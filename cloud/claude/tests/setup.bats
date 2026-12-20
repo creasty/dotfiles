@@ -10,6 +10,8 @@ setup() {
   repo="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
   export HOME="$BATS_TEST_TMPDIR/home"
   mkdir -p "$HOME"
+  # GitHub's runners set XDG_CONFIG_HOME to the runner's ~/.config, where the setup would write fontconfig's rules
+  unset XDG_CONFIG_HOME XDG_DATA_HOME
   served="$BATS_TEST_TMPDIR/served"
   mkdir "$served"
   copy_served
@@ -58,6 +60,20 @@ UBUNTU_BASHRC=/etc/skel/.bashrc
   diff -r "$repo/cloud/claude/skills" ~/.claude/skills
   diff <(cd "$repo/cloud/claude/skills" && find . -type f -perm -u+x | sort) \
     <(cd ~/.claude/skills && find . -type f -perm -u+x | sort)
+}
+
+# With the fonts of a cloud session's VM: WenQuanYi Zen Hei and IPA Gothic for Japanese, Inter and DejaVu for Latin
+@test "Japanese text renders in Noto Sans JP, and Latin text in the VM's fonts" {
+  run -0 "$repo/cloud/claude/setup"
+  local pattern
+  for pattern in sans-serif:lang=ja sans-serif:lang=ja:weight=bold serif:lang=ja; do
+    run -0 fc-match -f '%{family[0]}' "$pattern"
+    assert_output 'Noto Sans JP'
+  done
+  run -0 fc-match -f '%{family[0]}' sans-serif
+  assert_output 'Inter'
+  run -0 fc-match -f '%{family[0]}' serif
+  assert_output 'DejaVu Serif'
 }
 
 @test "a non-interactive shell drops the placeholder token" {
