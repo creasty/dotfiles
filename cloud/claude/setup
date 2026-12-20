@@ -30,13 +30,14 @@ done
 chmod +x ~/.claude/skills/gcloud-login/scripts/gcloud-login.py
 
 # Noto Sans JP, all its weights in one variable font, from Google Fonts' repository; fontconfig finds it in the user's
-# fonts directory. -g keeps curl from reading [wght] as a range
+# fonts directory, under XDG_DATA_HOME. -g keeps curl from reading [wght] as a range
 curl -fsSLg --create-dirs 'https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP[wght].ttf' \
-  -o ~/.local/share/fonts/NotoSansJP.ttf
+  -o "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/NotoSansJP.ttf"
 # Installed, it still comes after the VM's IPA Gothic, which has no bold; preferred for the generic families, it renders
 # Chrome's Japanese text whatever other fonts the VM has, and Latin text that no Latin font is named for
-mkdir -p ~/.config/fontconfig
-cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+fontconfig="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig"
+mkdir -p "$fontconfig"
+cat > "$fontconfig/fonts.conf" <<'EOF'
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
 <fontconfig>

@@ -10,6 +10,8 @@ setup() {
   repo="$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)"
   export HOME="$BATS_TEST_TMPDIR/home"
   mkdir -p "$HOME"
+  # GitHub's runners set XDG_CONFIG_HOME to the runner's ~/.config, where the setup would write fontconfig's rules
+  unset XDG_CONFIG_HOME XDG_DATA_HOME
   served="$BATS_TEST_TMPDIR/served"
   mkdir "$served"
   copy_served
