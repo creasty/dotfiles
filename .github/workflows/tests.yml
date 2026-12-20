@@ -40,11 +40,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # bats with the libraries the tests load, which it finds in /usr/lib/bats
+      # bats with the libraries the tests load, which it finds in /usr/lib/bats, and fontconfig with the VM's Japanese font
       - name: Install bats
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bats bats-support bats-assert
+          sudo apt-get install -y --no-install-recommends bats bats-support bats-assert fontconfig fonts-ipafont-gothic
 
       - name: Run the tests
         run: bats --timing --print-output-on-failure cloud/claude/tests

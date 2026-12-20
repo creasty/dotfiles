@@ -60,6 +60,16 @@ UBUNTU_BASHRC=/etc/skel/.bashrc
     <(cd ~/.claude/skills && find . -type f -perm -u+x | sort)
 }
 
+# Over IPA Gothic, as on a cloud session's VM
+@test "Japanese text renders in Noto Sans JP" {
+  run -0 "$repo/cloud/claude/setup"
+  local pattern
+  for pattern in sans-serif:lang=ja sans-serif:lang=ja:weight=bold serif:lang=ja; do
+    run -0 fc-match -f '%{family[0]}' "$pattern"
+    assert_output 'Noto Sans JP'
+  done
+}
+
 @test "a non-interactive shell drops the placeholder token" {
   cp "$UBUNTU_BASHRC" ~/.bashrc
   run -0 "$repo/cloud/claude/setup"
