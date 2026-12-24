@@ -51,8 +51,8 @@ let
     }
     {
       url = "https://github.com/nanaism/yomiyasu";
-      ref = "refs/tags/v3.5.1";
-      rev = "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b";
+      ref = "refs/tags/v3.6.1";
+      rev = "c39bffbcac7461f8d93c4f7c0c379d691ad947bc";
       skills.yomiyasu = "skills/yomiyasu";
     }
   ];
