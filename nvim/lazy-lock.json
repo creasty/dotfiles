@@ -6,7 +6,7 @@
   "flatten.nvim": { "branch": "main", "commit": "d92ca41e9c330f45c1b854a80c89c8488a9d730c", "url": "https://github.com/willothy/flatten.nvim.git" },
   "gitsigns.nvim": { "branch": "main", "commit": "af9d944f1975414b5642cc189fb80af65f04d547", "url": "https://github.com/lewis6991/gitsigns.nvim.git" },
   "hop.nvim": { "branch": "master", "commit": "6e83486f351066e38c3ae9daad2a4f01dfb262ad", "url": "https://github.com/smoka7/hop.nvim.git" },
-  "lazy.nvim": { "branch": "main", "commit": "85c7ff3711b730b4030d03144f6db6375044ae82", "tag": "v11.17.5", "url": "https://github.com/folke/lazy.nvim.git" },
+  "lazy.nvim": { "branch": "main", "commit": "bd97f99410c0297f142a22fed82620876ac78a49", "tag": "v11.17.6", "url": "https://github.com/folke/lazy.nvim.git" },
   "nvim-autopairs": { "branch": "master", "commit": "11bff06c232d29c68538f50d79d2efedc2f0f730", "url": "https://github.com/windwp/nvim-autopairs.git" },
   "nvim-lint": { "branch": "master", "commit": "232133d6aac0863e839abd81260c37da4c03f051", "url": "https://github.com/mfussenegger/nvim-lint.git" },
   "nvim-lspconfig": { "branch": "master", "commit": "f196f193519c804a86a0bf84d31663c3e80f6625", "tag": "v2.14.0", "url": "https://github.com/neovim/nvim-lspconfig.git" },
