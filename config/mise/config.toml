@@ -1,6 +1,6 @@
 # https://mise.jdx.dev/configuration.html
 [tools]
-bun = "1.4.5"
+bun = "1.5.0"
 java = "25" # Homebrew's openjdk, registered with `mise link` on every switch
 node = "26.15.1"
 python = "3.15.3"
@@ -8,14 +8,14 @@ ruby = "4.0.10"
 # Tools from npm and RubyGems, each installed apart from Node and Ruby, so that a project pinning another version
 # still has them. npm's run on the project's Node; RubyGems' on the minor version of Ruby they were installed with,
 # unless the project's Ruby has its own (e.g. from its bundle).
-"npm:@antfu/ni" = "30.6.0"
-"npm:@github/copilot-language-server" = "1.580.7"
-"npm:@openai/codex" = "0.177.4"
+"npm:@antfu/ni" = "30.7.0"
+"npm:@github/copilot-language-server" = "1.583.0"
+"npm:@openai/codex" = "0.180.0"
 "npm:bash-language-server" = "5.8.1"
 "npm:eslint" = "10.17.0"
 "npm:graphql-language-service-cli" = "5.0.0"
-"npm:pnpm" = "12.29.0" # runs the version a project's packageManager names
-"npm:typescript" = "7.0.2"
+"npm:pnpm" = "12.30.1" # runs the version a project's packageManager names
+"npm:typescript" = "7.1.2"
 "npm:yarn" = "1.22.22"
 "gem:cocoapods" = "1.17.0"
 "gem:pry" = "0.16.1"
