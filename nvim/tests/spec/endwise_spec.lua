@@ -305,6 +305,8 @@ local CASES = {
     { 'if stmt', { 'if foo█' }, { 'if foo', '  ', 'endif' } },
     { 'for loop', { 'for foo in bar█' }, { 'for foo in bar', '  ', 'endfor' } },
     { 'while loop', { 'while foo█' }, { 'while foo', '  ', 'endwhile' } },
+    { 'closed for loop', { 'for foo in bar█', 'endfor' }, { 'for foo in bar', '  ', 'endfor' } },
+    { 'closed while loop', { 'while foo█', 'endwhile' }, { 'while foo', '  ', 'endwhile' } },
     { 'try', { 'try█' }, { 'try', '  ', 'endtry' } },
     {
       'nested global function',
