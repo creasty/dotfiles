@@ -37,25 +37,32 @@ local function contains(nodes, row, col)
   return false
 end
 
---- Whether the block lacks its closing node, the last child of type
---- `end_type`: it has none, a missing one, or one at another indentation that
---- an enclosing block lacks (the parser gave it to this one, around an error).
+--- The block's closing node, its last child of type `end_type`, if it has one.
+local function end_of(block, end_type)
+  for i = block:child_count() - 1, 0, -1 do
+    local child = block:child(i)
+    if child:type() == end_type then
+      return child
+    end
+  end
+end
+
+--- Whether the block lacks its closing node: it has none, a missing one, or one
+--- at another indentation that an enclosing block lacks (the parser gave it to
+--- this one).
 local function lacks_end(block, end_type, cursor_row)
-  local last = block:child(block:child_count() - 1)
-  if last == nil then
-    return true
-  elseif last:type() ~= end_type then
-    return false
-  elseif last:missing() then
+  local end_node = end_of(block, end_type)
+  if end_node == nil or end_node:missing() then
     return true
   end
-  local end_row, _, end_end_row = last:range()
+  local end_row, _, end_end_row = end_node:range()
   if indent_of(block:start()) == indent_of(end_row) or end_end_row == cursor_row then
     return false
   end
   local parent = block:parent()
   while parent ~= nil do
-    if parent:has_error() then
+    -- (Vim script's parser gives no error for a block without its closing node)
+    if parent:has_error() or parent:type() == block:type() and not end_of(parent, end_type) then
       return true
     end
     parent = parent:parent()
