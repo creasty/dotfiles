@@ -1,4 +1,4 @@
-# Hammerspoon (https://www.hammerspoon.org), with hammerspoon/ as its config: creasty/Keyboard's key bindings
+# Hammerspoon (https://www.hammerspoon.org), with hammerspoon/ as its config: key bindings and the trackpad's clicks
 # (hammerspoon/README.md)
 { username, ... }:
 {

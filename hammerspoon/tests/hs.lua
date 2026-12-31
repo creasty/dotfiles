@@ -2,7 +2,10 @@
 -- started, as macOS routes them, and it records what reaches the apps, and what else the config does.
 local fake = {}
 
-local types = { keyDown = 10, keyUp = 11, flagsChanged = 12 }
+local types = {
+  leftMouseDown = 1, leftMouseUp = 2, rightMouseDown = 3, rightMouseUp = 4, leftMouseDragged = 6, rightMouseDragged = 7,
+  keyDown = 10, keyUp = 11, flagsChanged = 12, gesture = 29, magnify = 30,
+}
 local props = { keyboardEventAutorepeat = 8, keyboardEventKeycode = 9, eventSourceUserData = 42 }
 
 -- Virtual key codes, by the names the specs and the records use
@@ -10,11 +13,20 @@ local codes = {
   a = 0x00, s = 0x01, d = 0x02, f = 0x03, h = 0x04, g = 0x05, x = 0x07, c = 0x08, v = 0x09, b = 0x0b, q = 0x0c,
   w = 0x0d, e = 0x0e, r = 0x0f, t = 0x11, ['1'] = 0x12, o = 0x1f, p = 0x23, l = 0x25, j = 0x26, k = 0x28, [';'] = 0x29,
   n = 0x2d, m = 0x2e,
-  ['return'] = 0x24, tab = 0x30, space = 0x31, delete = 0x33, escape = 0x35, cmd = 0x37, forwarddelete = 0x75,
-  left = 0x7b, right = 0x7c, down = 0x7d, up = 0x7e,
+  ['return'] = 0x24, tab = 0x30, space = 0x31, delete = 0x33, escape = 0x35, cmd = 0x37, fn = 0x3f,
+  forwarddelete = 0x75, left = 0x7b, right = 0x7c, down = 0x7d, up = 0x7e,
 }
 local names = {}
 for name, code in pairs(codes) do names[code] = name end
+
+-- The mouse's events, by the names the specs and the records use
+local mouse = {
+  ['click↓'] = types.leftMouseDown, ['click⇢'] = types.leftMouseDragged, ['click↑'] = types.leftMouseUp,
+  ['rightclick↓'] = types.rightMouseDown, ['rightclick⇢'] = types.rightMouseDragged,
+  ['rightclick↑'] = types.rightMouseUp,
+}
+local mouse_names = {}
+for name, type in pairs(mouse) do mouse_names[type] = name end
 
 -- The modifiers, in the order the records name them, and their names in newKeyEvent's modifiers
 local modifiers = { 'ctrl', 'alt', 'shift', 'cmd', 'fn' }
@@ -42,7 +54,7 @@ local function deliver(event, after)
       if swallow then return end
     end
   end
-  table.insert(fake.received, fake.describe(event))
+  if event.type ~= types.gesture then table.insert(fake.received, fake.describe(event)) end
 end
 
 local function route(event)
@@ -55,6 +67,7 @@ end
 
 -- An event as the records name it: e.g. 'ctrl+fn+left↓', or 'cmd↑' for Command released on its own
 function fake.describe(event)
+  if mouse_names[event.type] then return mouse_names[event.type] end
   local name = names[event.code] or ('#' .. event.code)
   if event.type == types.flagsChanged then return name .. (next(event.flags) and '↓' or '↑') end
   local parts = {}
@@ -75,7 +88,9 @@ local function new_event(type, code, flags)
 end
 
 function Event:getKeyCode() return self.code end
-function Event:getType() return self.type end
+-- The specific type of a gesture, when asked for it
+function Event:getType(specific) return specific and self.gesture or self.type end
+function Event:getTouches() return self.touches end
 function Event:setType(type) self.type = type return self end
 function Event:getProperty(prop) return self.props[prop] or 0 end
 function Event:setProperty(prop, value) self.props[prop] = value return self end
@@ -115,6 +130,8 @@ local function new_key_event(mods, key, is_down)
     assert(fake.contains(modifiers, mod), 'modifier: ' .. mod)
     flags[mod] = true
   end
+  -- As macOS makes the events of a modifier's key
+  if key == codes.cmd or key == codes.fn then return new_event(types.flagsChanged, key, flags) end
   return new_event(is_down and types.keyDown or types.keyUp, key, flags)
 end
 
@@ -335,12 +352,25 @@ function fake.wait(ms)
 end
 
 -- Typing, as a line of keys: 's↓' presses S, 's↑' releases it, 's⟳' repeats it while held, 'ctrl+c↓' presses C
--- with Control held, and '200ms' waits
+-- with Control held, and '200ms' waits. On the trackpad, '3fingers' puts that many on it, lifting the others, 'pinch'
+-- is a gesture without touches, and 'click↓', 'click⇢' and 'click↑' (or 'rightclick') press, drag and release
 function fake.type(line)
   for token in line:gmatch('%S+') do
     local ms = token:match('^(%d+)ms$')
     if ms then
       fake.wait(tonumber(ms))
+    elseif token:match('^%dfingers$') then
+      local event = new_event(types.gesture)
+      event.gesture = types.gesture
+      event.touches = { { touching = false } }
+      for _ = 1, tonumber(token:sub(1, 1)) do table.insert(event.touches, { touching = true }) end
+      route(event)
+    elseif token == 'pinch' then
+      local event = new_event(types.gesture)
+      event.gesture, event.touches = types.magnify, {}
+      route(event)
+    elseif mouse[token] then
+      route(new_event(mouse[token]))
     else
       local arrow = token:sub(-3)
       local parts = {}
