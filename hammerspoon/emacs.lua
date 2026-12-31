@@ -92,6 +92,7 @@ local all_cursor_keys_disabled_apps = set({
 
 -- Ctrl-<key> to key: `mods` added to it; `shift`: Shift-Ctrl-<key> too, adding Shift
 local emacs_keys = {
+  [key.c] = { to = key.escape },
   [key.d] = { to = key.forward_delete },
   [key.h] = { to = key.backspace },
   [key.j] = { to = key.enter },
@@ -108,23 +109,51 @@ local function frontmost_app()
   return app and app:bundleID()
 end
 
--- Handles a key the super keys let through: returns whether to swallow it
-function M.remap(code, is_down, flags)
-  if flags.alt or flags.cmd or not flags.ctrl then return false end
+-- The key of emacs_keys that Ctrl-<key> is with these modifiers in the frontmost app, if any
+local function find(code, flags)
+  if flags.alt or flags.cmd or not flags.ctrl then return nil end
+  local emacs = emacs_keys[code]
+  if not emacs or (flags.shift and not emacs.shift) then return nil end
+  local disabled_apps = code == key.c and escape_key_disabled_apps or all_cursor_keys_disabled_apps
+  if disabled_apps[frontmost_app()] then return nil end
+  return emacs
+end
 
-  if code == key.c and not flags.shift then
-    -- Ctrl-C is Escape, but where it's Ctrl-C's own
-    if escape_key_disabled_apps[frontmost_app()] then return false end
-    events.emit(events.key_event(key.escape, is_down))
-    return true
+-- The keys of emacs_keys held down, by the code of the key that pressed them: its repeats and its release go to them,
+-- whatever the modifiers and the frontmost app are by then
+local held = {}
+
+local function emit(emacs, is_down, flags)
+  local mods = { table.unpack(emacs.mods or {}) }
+  if flags.shift and emacs.shift then table.insert(mods, 'shift') end
+  events.emit(events.key_event(emacs.to, is_down, mods))
+end
+
+local function release(code, flags)
+  local emacs = held[code]
+  held[code] = nil
+  emit(emacs, false, flags)
+end
+
+-- Lets go of the keys held
+function M.reset()
+  for code in pairs(held) do release(code, {}) end
+end
+
+-- Handles a key the super keys let through: returns whether to swallow it
+function M.remap(code, is_down, is_repeat, flags)
+  if is_down and not is_repeat then
+    -- Pressed anew, as its release went unseen (e.g. while secure input was on)
+    if held[code] then release(code, flags) end
+    held[code] = find(code, flags)
   end
 
-  local emacs = emacs_keys[code]
-  if not emacs or (flags.shift and not emacs.shift) then return false end
-  if all_cursor_keys_disabled_apps[frontmost_app()] then return false end
-  local mods = { table.unpack(emacs.mods or {}) }
-  if flags.shift then table.insert(mods, 'shift') end
-  events.emit(events.key_event(emacs.to, is_down, mods))
+  if not held[code] then return false end
+  if is_down then
+    emit(held[code], true, flags)
+  else
+    release(code, flags)
+  end
   return true
 end
 

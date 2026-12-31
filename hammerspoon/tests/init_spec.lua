@@ -43,7 +43,7 @@ it('an error in the tap lets the key through, and starts over', function()
   hs.application.frontmostApplication = function() error('boom') end
   -- S forgotten, its release passes too
   keys('s↓ 200ms j↓ j↑ 200ms ctrl+p↓ ctrl+p↑ s↑ s↓ s↑')
-  expect(#fake.logged, 2)
+  expect(#fake.logged, 1)
   fake.logged = {}
   received('cmd↓ cmd+tab↓ cmd+tab↑ cmd↑ ctrl+p↓ ctrl+p↑ s↑ s↓ s↑')
 end)

@@ -87,7 +87,7 @@ local function handle(event)
     events.emit(events.key_event(k[1], k[2]))
   end
   if not swallow then swallow = quit.guard(code, is_down, is_repeat, flags) end
-  if not swallow then swallow = emacs.remap(code, is_down, flags) end
+  if not swallow then swallow = emacs.remap(code, is_down, is_repeat, flags) end
   return swallow
 end
 
@@ -99,6 +99,7 @@ local function on_event(event)
   -- Hammerspoon drops the event of a failing callback: let it through instead, and start over
   log.e(swallow)
   supers:reset()
+  emacs.reset()
   trackpad.reset()
   return false, ahead
 end
@@ -116,6 +117,7 @@ function keyboard.stop()
   if keyboard.tap then keyboard.tap:stop() end
   keyboard.tap = nil
   supers:reset()
+  emacs.reset()
   trackpad.reset()
 end
 
