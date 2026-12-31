@@ -55,6 +55,7 @@ local function deliver(event, after)
     end
   end
   if event.type ~= types.gesture then table.insert(fake.received, fake.describe(event)) end
+  if event.made then fake.made_down[event.code] = event.type == types.keyDown or nil end
 end
 
 local function route(event)
@@ -131,8 +132,10 @@ local function new_key_event(mods, key, is_down)
     flags[mod] = true
   end
   -- As macOS makes the events of a modifier's key
-  if key == codes.cmd or key == codes.fn then return new_event(types.flagsChanged, key, flags) end
-  return new_event(is_down and types.keyDown or types.keyUp, key, flags)
+  local modifier = key == codes.cmd or key == codes.fn
+  local event = new_event(modifier and types.flagsChanged or is_down and types.keyDown or types.keyUp, key, flags)
+  event.made = true
+  return event
 end
 
 -- The fake
@@ -241,6 +244,7 @@ function fake.reset()
   fake.taps = {}
   fake.queue = {} -- the events posted while a tap callback runs
   fake.received = {} -- what reached the apps
+  fake.made_down = {} -- the keys the config's own events hold down, as a set of key codes
   fake.calls = {} -- what else the config did
   fake.logged = {} -- errors
   fake.front = 'com.google.Chrome' -- the frontmost app
