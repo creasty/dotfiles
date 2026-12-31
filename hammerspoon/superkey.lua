@@ -51,6 +51,7 @@ function M.new(opts)
     now = opts.now,
     schedule = opts.schedule,
     taken = {}, -- the keys chords took, until their release
+    typed_down = {}, -- the keys typed by stop() while held, until their release
   }, M)
   self:reset()
   return self
@@ -92,6 +93,7 @@ function M:stop()
       else
         -- Typed now, so the apps get its release
         self.taken[typed.code] = nil
+        self.typed_down[typed.code] = true
       end
     end
     self.pressed = {}
@@ -154,8 +156,8 @@ function M:handle(code, is_down, is_repeat, plain)
     end
   end
 
-  if self.state == 'idle' then
-    if is_down and not is_repeat and plain and self.actions[code] then
+  if self.state == 'idle' and is_down then
+    if not is_repeat and plain and self.actions[code] then
       self.state, self.key, self.down_at = 'held', code, self.now()
       return true
     end
@@ -173,7 +175,14 @@ function M:handle(code, is_down, is_repeat, plain)
     return true, keys
   end
 
-  if self.state == 'off' or not is_down then return false end
+  if not is_down then
+    if not self.typed_down[code] then return false end
+    -- Typed too, in place of the keyboard's own: Typeless tracks the keys typed by software apart from the keyboard's,
+    -- and would take this one as held from then on
+    self.typed_down[code] = nil
+    return true, { { code, false } }
+  end
+  if self.state == 'off' then return false end
   if not plain then return false, self:stop() end
   if is_repeat then return true end
 

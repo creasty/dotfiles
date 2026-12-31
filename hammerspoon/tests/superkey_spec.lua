@@ -1,4 +1,5 @@
 -- superkey.lua: what a super key types, and when the chords held with it act
+local fake = require('hs')
 local t = require('t')
 local it, keys, received, did = t.it, t.keys, t.received, t.did
 
@@ -42,6 +43,24 @@ end)
 it('keys released before the super key type as they were', function()
   keys('s↓ 80ms t↓ t↑ 20ms s↑')
   received('s↓ s↑ t↓ t↑')
+end)
+
+it('a key typed for the super key held before it is let go as it was typed, by an event of the config', function()
+  keys('s↓ 80ms space↓ 20ms s↑ 50ms space↑')
+  received('s↓ s↑ space↓ space↑')
+  t.expect(next(fake.made_down), nil)
+end)
+
+it('a super key typed for another is let go as it was typed', function()
+  keys('a↓ 80ms s↓ 20ms a↑ 50ms s↑')
+  received('a↓ a↑ s↓ s↑')
+  t.expect(next(fake.made_down), nil)
+end)
+
+it('a key typed, its release unseen, is let go with its next one', function()
+  keys('s↓ 80ms space↓ 20ms s↑ 50ms space↓ space↑')
+  received('s↓ s↑ space↓ space↓ space↑')
+  t.expect(next(fake.made_down), nil)
 end)
 
 it('keys pressed before a super key pass', function()
