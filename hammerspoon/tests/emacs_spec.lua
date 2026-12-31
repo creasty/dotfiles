@@ -43,3 +43,56 @@ it('Emacs and VS Code keep the Emacs keys, but Ctrl-C is Escape', function()
     received('ctrl+p↓ ctrl+p↑ ctrl+j↓ ctrl+j↑ ctrl+a↓ ctrl+a↑ escape↓ escape↑')
   end
 end)
+
+--  A key held while what decides its remap changes
+--------------------------------------------------
+it('released after Control, a key lets go of the one it pressed', function()
+  keys('ctrl+h↓ h↑ ctrl+c↓ c↑ ctrl+a↓ a↑ ctrl+shift+n↓ n↑')
+  received('delete↓ delete↑ escape↓ escape↑ cmd+left↓ cmd+left↑ shift+down↓ down↑')
+end)
+
+it('released with Command, Option or Shift added, a key lets go of the one it pressed', function()
+  keys('ctrl+p↓ ctrl+cmd+p↑ ctrl+c↓ ctrl+alt+c↑ ctrl+h↓ ctrl+shift+h↑ ctrl+n↓ ctrl+shift+n↑')
+  received('up↓ up↑ escape↓ escape↑ delete↓ delete↑ down↓ shift+down↑')
+end)
+
+it('released in an app that keeps its keys, a key lets go of the one it pressed', function()
+  keys('ctrl+p↓ ctrl+c↓')
+  fake.front = 'net.kovidgoyal.kitty'
+  keys('ctrl+p↑ ctrl+c↑')
+  received('up↓ escape↓ up↑ escape↑')
+end)
+
+it('a key pressed as itself is released as itself', function()
+  keys('h↓ ctrl+h↑ ctrl+cmd+p↓ ctrl+p↑ ctrl+shift+c↓ ctrl+c↑')
+  fake.front = 'net.kovidgoyal.kitty'
+  keys('ctrl+n↓')
+  fake.front = 'com.google.Chrome'
+  keys('ctrl+n↑')
+  received('h↓ ctrl+h↑ ctrl+cmd+p↓ ctrl+p↑ ctrl+shift+c↓ ctrl+c↑ ctrl+n↓ ctrl+n↑')
+end)
+
+it('a held key repeats what it pressed, with Shift as it is by then', function()
+  keys('ctrl+h↓ h⟳ h↑ h↓ ctrl+h⟳ ctrl+h↑ ctrl+n↓ ctrl+shift+n⟳ ctrl+n↑')
+  received('delete↓ delete↓ delete↑ h↓ ctrl+h↓ ctrl+h↑ down↓ shift+down↓ down↑')
+end)
+
+it('a key pressed again, its release unseen, lets go of the one it pressed first', function()
+  keys('ctrl+h↓ h↓ h↑')
+  received('delete↓ delete↑ h↓ h↑')
+end)
+
+it('stopping lets go of the keys held', function()
+  keys('ctrl+h↓')
+  keyboard.stop()
+  keys('h↑')
+  received('delete↓ delete↑ h↑')
+end)
+
+it('an error in the tap lets go of the keys held', function()
+  keys('ctrl+h↓')
+  hs.application.frontmostApplication = function() error('boom') end
+  keys('ctrl+p↓')
+  fake.logged = {}
+  received('delete↓ ctrl+p↓ delete↑')
+end)
