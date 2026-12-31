@@ -69,9 +69,9 @@ cached plugins: point its spec at a fork or mirror that has the commit, and
 ## CI
 
 The `nvim-e2e` job of `.github/workflows/tests.yml` runs the suite on macOS for
-pull requests, pushes to master and every Monday, with the versions this setup
-was pinned on (Neovim 0.13.0, and tree-sitter CLI 0.26.8 to build parsers:
-those nixpkgs installs) and the plugins `nvim/lazy-lock.json` pins. The job
+pull requests and pushes to master, with the versions this setup was pinned on
+(Neovim 0.13.0, and tree-sitter CLI 0.26.8 to build parsers: those nixpkgs
+installs) and the plugins `nvim/lazy-lock.json` pins. The job
 summary lists every workflow that changed: the assertion, the child's screen,
 and whether the test was a pinned quirk (`run --summary FILE` writes it). The
 benchmarks run after the suite, in a step of their own.
