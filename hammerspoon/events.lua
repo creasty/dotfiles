@@ -10,14 +10,18 @@ local MARK = 0x4b4244 -- 'KBD'
 -- after it
 local ahead
 
+local function mark(event) return event:setProperty(props.eventSourceUserData, MARK) end
+
 function M.emit(event)
-  event:setProperty(props.eventSourceUserData, MARK)
   if ahead then
-    table.insert(ahead, event)
+    table.insert(ahead, mark(event))
   else
-    event:post()
+    M.post(event)
   end
 end
+
+-- Posts an event for every app's event tap to get: one emitted while the tap handles an event skips the taps before it
+function M.post(event) mark(event):post() end
 
 function M.key_event(code, is_down, mods)
   return hs.eventtap.event.newKeyEvent(mods or {}, code, is_down)

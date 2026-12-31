@@ -1,6 +1,6 @@
 # Hammerspoon
 
-[creasty/Keyboard](https://github.com/creasty/Keyboard)'s key bindings on [Hammerspoon](https://www.hammerspoon.org): `init.lua` hands each key to the super keys (`superkey.lua`), then to the guard on <kbd>Cmd-Q</kbd> (`quit.lua`) and Emacs mode (`emacs.lua`).
+[creasty/Keyboard](https://github.com/creasty/Keyboard)'s key bindings on [Hammerspoon](https://www.hammerspoon.org): `init.lua` hands each key to the super keys (`superkey.lua`), then to the guard on <kbd>Cmd-Q</kbd> (`quit.lua`) and Emacs mode (`emacs.lua`), and the trackpad's clicks to `trackpad.lua`.
 Its mouse keys are left out, and so are two of its keys:
 
 - <kbd>Ctrl-;</kbd>: macOS's own shortcut selects the next input source on it (System Settings > Keyboard > Keyboard Shortcuts > Input Sources), which `nix/modules/macos.nix` sets.
@@ -101,6 +101,16 @@ An app quits on a second <kbd>Cmd-Q</kbd>, not on one pressed by mistake.
 Held down, <kbd>Cmd-Q</kbd> doesn't repeat: its repeats would quit the app that comes to the front next.
 Chrome guards <kbd>Cmd-Q</kbd> itself (Chrome > Warn Before Quitting, on by default), so it gets it as it is: it quits on <kbd>Cmd-Q</kbd> held for half a second, or pressed again within a second.
 
+### Trackpad
+
+| Click | Key | For |
+|:---|:---|:---|
+| With three fingers | <kbd>Fn</kbd> | Dictating with Typeless, whose shortcut it is by default |
+| With four fingers | <kbd>Return</kbd> | Sending the message in chat apps |
+
+The key is down for as long as the click is, and the app under the pointer doesn't get the click.
+A tap isn't a click with three fingers or more: press the trackpad.
+
 ## Super keys
 
 A super key waits to see what it's for (`superkey.lua`), with Keyboard's timings:
@@ -114,7 +124,7 @@ A super key waits to see what it's for (`superkey.lua`), with Keyboard's timings
 
 ## Tests
 
-`tests/` specs what reaches the apps as keys are typed, on a fake of Hammerspoon's API that routes the events through the config's event tap as macOS does.
+`tests/` specs what reaches the apps as keys are typed and the trackpad is clicked, on a fake of Hammerspoon's API that routes the events through the config's event tap as macOS does.
 They need Lua 5.4, Hammerspoon's, and CI runs them (the `hammerspoon` job of `.github/workflows/tests.yml`).
 
 ```sh-session

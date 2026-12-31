@@ -1,6 +1,6 @@
 -- Hammerspoon's config (https://www.hammerspoon.org), linked as ~/.hammerspoon: the key bindings of creasty/Keyboard
--- (https://github.com/creasty/Keyboard), all but its mouse keys. README.md lists them, with what they need from System
--- Settings.
+-- (https://github.com/creasty/Keyboard), all but its mouse keys, and the trackpad's clicks as keys. README.md lists
+-- them, with what they need from System Settings.
 
 -- Starts at login
 if not hs.autoLaunch() then hs.autoLaunch(true) end
@@ -13,6 +13,7 @@ local windows = require('windows')
 local apps = require('apps')
 local quit = require('quit')
 local emacs = require('emacs')
+local trackpad = require('trackpad')
 
 local log = hs.logger.new('keyboard', 'warning')
 local types = hs.eventtap.event.types
@@ -72,8 +73,11 @@ local supers = superkey.new({
 local function handle(event)
   if events.emitted(event) then return false end
 
+  local type = event:getType()
+  if type ~= types.keyDown and type ~= types.keyUp then return trackpad.handle(event) end
+
   local code = event:getKeyCode()
-  local is_down = event:getType() == types.keyDown
+  local is_down = type == types.keyDown
   local is_repeat = event:getProperty(props.keyboardEventAutorepeat) ~= 0
   local flags = event:getFlags()
   local plain = not (flags.cmd or flags.alt or flags.ctrl or flags.shift)
@@ -95,6 +99,7 @@ local function on_event(event)
   -- Hammerspoon drops the event of a failing callback: let it through instead, and start over
   log.e(swallow)
   supers:reset()
+  trackpad.reset()
   return false, ahead
 end
 
@@ -103,7 +108,7 @@ keyboard = {}
 
 function keyboard.start()
   keyboard.stop()
-  keyboard.tap = hs.eventtap.new({ types.keyDown, types.keyUp }, on_event)
+  keyboard.tap = hs.eventtap.new({ types.keyDown, types.keyUp, table.unpack(trackpad.types) }, on_event)
   keyboard.tap:start()
 end
 
@@ -111,6 +116,7 @@ function keyboard.stop()
   if keyboard.tap then keyboard.tap:stop() end
   keyboard.tap = nil
   supers:reset()
+  trackpad.reset()
 end
 
 keyboard.start()
